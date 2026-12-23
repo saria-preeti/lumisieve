@@ -1,5 +1,4 @@
 import Photos
-import Vision
 import SwiftUI
 import os
 
@@ -232,68 +231,8 @@ final class Scanner {
     }
 }
 
-func featurePrint(for image: CGImage) -> VNFeaturePrintObservation? {
-    let request = VNGenerateImageFeaturePrintRequest()
-    let handler = VNImageRequestHandler(cgImage: image, options: [:])
-    try? handler.perform([request])
-    guard let print = request.results?.first else { return nil }
-    // Where the model can't run properly (for example the iOS Simulator, which has no
-    // Neural Engine) it can return all-zero prints, which would make every photo
-    // "match". Treat those as no result.
-    let isBlank = print.data.allSatisfy { $0 == 0 }
-    return isBlank ? nil : print
-}
-
 extension Int64 {
     var byteText: String { formatted(.byteCount(style: .file)) }
-}
-
-// MARK: - Never waiting forever
-
-/// Waits for `body` to hand back a value, but gives up after `seconds` and returns `fallback`.
-/// On a real library, Photos or Vision now and then never answer for one picture; without
-/// this, one such picture stops the whole scan.
-func waitAtMost<T: Sendable>(
-    _ seconds: Double,
-    fallback: T,
-    onTimeout: @escaping @Sendable () -> Void = {},
-    _ body: (@escaping @Sendable (T) -> Void) -> Void
-) async -> (value: T, timedOut: Bool) {
-    let finished = OSAllocatedUnfairLock(initialState: false)
-    return await withCheckedContinuation { (continuation: CheckedContinuation<(value: T, timedOut: Bool), Never>) in
-        @Sendable func claim() -> Bool {
-            finished.withLock { done in
-                if done { return false }
-                done = true
-                return true
-            }
-        }
-        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + seconds) {
-            guard claim() else { return }
-            onTimeout()
-            continuation.resume(returning: (fallback, true))
-        }
-        body { value in
-            guard claim() else { return }
-            continuation.resume(returning: (value, false))
-        }
-    }
-}
-
-/// Vision runs here rather than on Swift's few shared threads, so a picture it gets stuck on
-/// ties up one thread of its own, never the rest of the app.
-private let visionQueue = DispatchQueue(label: "com.spinningstarlabs.lumisieve.vision",
-                                        qos: .userInitiated, attributes: .concurrent)
-
-/// Runs Vision work, giving up after `seconds`.
-func onVisionQueue<T: Sendable>(within seconds: Double, _ work: @escaping @Sendable () -> T?) async -> T? {
-    let (value, timedOut) = await waitAtMost(seconds, fallback: nil as T?) { done in
-        visionQueue.async { done(autoreleasepool { work() }) }
-    }
-    #if DEBUG
-    if timedOut { print("LumiSieve: Vision didn't finish one picture in \(Int(seconds)) s; skipped it") }
-    #endif
-    return value
 }
 
 #if DEBUG

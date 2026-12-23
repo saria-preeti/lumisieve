@@ -29,6 +29,7 @@
 		1A0000000000000000000904 /* PileColumns.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000903 /* PileColumns.swift */; };
 		1A000000000000000000010D /* MediaViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000210 /* MediaViewer.swift */; };
 		1A000000000000000000010F /* TasteModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000212 /* TasteModel.swift */; };
+		1A0000000000000000000916 /* PictureFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000915 /* PictureFeatures.swift */; };
 		1A0000000000000000000110 /* GestureCoach.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000213 /* GestureCoach.swift */; };
 		1A000000000000000000010E /* CleanupSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000211 /* CleanupSessionTests.swift */; };
 		1A0000000000000000000220 /* LargeLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000120 /* LargeLibraryTests.swift */; };
@@ -70,6 +71,7 @@
 		1A0000000000000000000903 /* PileColumns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PileColumns.swift; sourceTree = "<group>"; };
 		1A0000000000000000000210 /* MediaViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaViewer.swift; sourceTree = "<group>"; };
 		1A0000000000000000000212 /* TasteModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasteModel.swift; sourceTree = "<group>"; };
+		1A0000000000000000000915 /* PictureFeatures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PictureFeatures.swift; sourceTree = "<group>"; };
 		1A0000000000000000000213 /* GestureCoach.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureCoach.swift; sourceTree = "<group>"; };
 		1A0000000000000000000211 /* CleanupSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanupSessionTests.swift; sourceTree = "<group>"; };
 		1A0000000000000000000120 /* LargeLibraryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargeLibraryTests.swift; sourceTree = "<group>"; };
@@ -114,6 +116,7 @@
 				1A000000000000000000020A /* FolderSources.swift */,
 				1A0000000000000000000210 /* MediaViewer.swift */,
 				1A0000000000000000000212 /* TasteModel.swift */,
+				1A0000000000000000000915 /* PictureFeatures.swift */,
 				1A0000000000000000000213 /* GestureCoach.swift */,
 				1A000000000000000000020F /* StepView.swift */,
 				1A000000000000000000090B /* PhoneEdges.swift */,
@@ -239,6 +242,7 @@
 				1A0000000000000000000108 /* FolderSources.swift in Sources */,
 				1A000000000000000000010D /* MediaViewer.swift in Sources */,
 				1A000000000000000000010F /* TasteModel.swift in Sources */,
+				1A0000000000000000000916 /* PictureFeatures.swift in Sources */,
 				1A0000000000000000000110 /* GestureCoach.swift in Sources */,
 				1A000000000000000000010C /* StepView.swift in Sources */,
 				1A000000000000000000090C /* PhoneEdges.swift in Sources */,
