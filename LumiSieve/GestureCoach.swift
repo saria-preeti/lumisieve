@@ -10,7 +10,7 @@ import SwiftUI
 struct GestureCoach: View {
     let kind: StepKind
     let samples: [MediaItem]
-    /// Phone layout: the delete tray and Kept are along the bottom.
+    /// Phone layout: the delete pile is the left edge and Kept the right edge.
     let compact: Bool
     let onDone: () -> Void
 

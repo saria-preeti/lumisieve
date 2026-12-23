@@ -3,8 +3,8 @@ import SwiftUI
 import AppKit
 #endif
 
-/// Which side an item is on.
-enum PaneSide: String, Identifiable { case toSort, pile, kept; var id: String { rawValue } }
+/// Where an item is: still to decide, in the delete pile, or kept.
+enum ItemPlace: String, Identifiable { case undecided, deletePile, kept; var id: String { rawValue } }
 
 /// One step of the guided flow, as a sorting game. The grid holds what's still undecided.
 /// Click or tap sends a picture and ones like it to the delete pile; swipe right (or
@@ -15,7 +15,7 @@ struct StepView: View {
     let session: CleanupSession
     let step: CleanupStep
     @State private var viewing: Viewing?
-    @State private var drawer: PaneSide?
+    @State private var drawer: ItemPlace?
     @State private var confirmingDelete = false
     @State private var confirmingNext = false
     @State private var hovered: MediaItem?
@@ -35,7 +35,7 @@ struct StepView: View {
     private var isCompact: Bool { sizeClass == .compact }
     /// A phone on its side: little height, so the chrome shrinks.
     private var isShort: Bool { verticalSizeClass == .compact }
-    private var toSort: [MediaItem] { session.left(in: step) }
+    private var undecidedItems: [MediaItem] { session.undecided(in: step) }
     private var pile: [MediaItem] { session.pileItems(in: step) }
     private var keptItems: [MediaItem] { session.keptItems(in: step) }
     private var coachKey: String { "coach.v1.\(step.kind.rawValue)" }
@@ -65,13 +65,13 @@ struct StepView: View {
 
     private var sortingBody: some View {
         VStack(spacing: 0) {
-            StepHeader(session: session, step: step, remaining: toSort.count, remainingLabel: "left to decide",
+            StepHeader(session: session, step: step, remaining: undecidedItems.count, remainingLabel: "left to decide",
                        onHelp: { showCoach = true })
             Divider()
             if isCompact {
                 PhoneEdges(session: session, step: step, drawer: $drawer,
                            onDelete: { drawer = nil; confirmingDelete = true }, tile: tile) {
-                    sortPane
+                    undecidedGrid
                 }
             } else {
                 // Delete on the left, keep on the right: the way the swipes go.
@@ -81,7 +81,7 @@ struct StepView: View {
                         .frame(width: sideWidth)
                         .background(Color.red.opacity(0.04))
                     Divider()
-                    sortPane
+                    undecidedGrid
                         .frame(maxWidth: .infinity)
                     Divider()
                     KeptPane(session: session, step: step, compact: false, tile: tile)
@@ -131,7 +131,7 @@ struct StepView: View {
     #endif
 
     private func open(_ item: MediaItem) {
-        let items = session.isInPile(item) ? pile : (session.isKept(item) ? keptItems : toSort)
+        let items = session.isInPile(item) ? pile : (session.isKept(item) ? keptItems : undecidedItems)
         viewing = Viewing(items: items.isEmpty ? [item] : items, start: item)
     }
 
@@ -149,9 +149,9 @@ struct StepView: View {
 
     private var showNudge: Bool { !nudgeDone && session.stepTaps >= 20 && session.stepKeeps == 0 }
 
-    private var sortPane: some View {
+    private var undecidedGrid: some View {
         VStack(spacing: 0) {
-            sortToolbar
+            undecidedToolbar
             Divider()
             if showNudge {
                 Label(nudgeText, systemImage: "hand.point.right.fill")
@@ -167,7 +167,7 @@ struct StepView: View {
                         withAnimation { nudgeDone = true }
                     }
             }
-            if toSort.isEmpty {
+            if undecidedItems.isEmpty {
                 ContentUnavailableView {
                     Label("All decided", systemImage: "checkmark.seal.fill")
                 } description: {
@@ -178,12 +178,12 @@ struct StepView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 16, pinnedViews: [.sectionHeaders]) {
                         ForEach(step.sections) { section in
-                            let items = session.left(in: section)
+                            let items = session.undecided(in: section)
                             if !items.isEmpty {
                                 Section {
                                     LazyVGrid(columns: columns, spacing: columns[0].spacing) {
                                         ForEach(items) { item in
-                                            tile(item, side: .toSort)
+                                            tile(item, side: .undecided)
                                         }
                                     }
                                     .padding(.horizontal)
@@ -202,7 +202,7 @@ struct StepView: View {
         .animation(.default, value: showNudge)
     }
 
-    private var sortToolbar: some View {
+    private var undecidedToolbar: some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("To decide").font(.headline)
@@ -273,25 +273,25 @@ struct StepView: View {
 
     // MARK: Tiles
 
-    private func tile(_ item: MediaItem, side: PaneSide) -> some View {
+    private func tile(_ item: MediaItem, side: ItemPlace) -> some View {
         MediaTile(
             item: item,
             side: side,
             reason: session.pileReason(for: item),
             keepReason: session.keepReason(for: item),
-            isAIPick: side == .toSort && session.isAIPick(item, in: step),
+            isAIPick: side == .undecided && session.isAIPick(item, in: step),
             size: session.size(of: item),
             onTap: {
                 withAnimation(.spring(duration: 0.3)) {
                     switch side {
-                    case .toSort: session.moveToPile(item, in: step)
-                    case .pile: session.returnToLeft(item, in: step)
+                    case .undecided: session.moveToPile(item, in: step)
+                    case .deletePile: session.putBack(item, in: step)
                     case .kept: session.unkeep(item)
                     }
                 }
             },
             onKeep: side == .kept ? nil : { withAnimation(.spring(duration: 0.3)) { _ = session.keep(item, in: step) } },
-            onDelete: side == .pile ? nil : { withAnimation(.spring(duration: 0.3)) { _ = session.moveToPile(item, in: step) } },
+            onDelete: side == .deletePile ? nil : { withAnimation(.spring(duration: 0.3)) { _ = session.moveToPile(item, in: step) } },
             onOpen: { open(item) },
             onHover: { inside in
                 if inside { hovered = item } else if hovered?.id == item.id { hovered = nil }
@@ -377,6 +377,3 @@ struct StepView: View {
         }
     }
 }
-
-
-/// The delete pile: a pane on Mac and iPad, a sheet on a phone.

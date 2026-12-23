@@ -79,7 +79,7 @@ struct MediaViewer: View {
     private var keepButton: some View {
         if session.isInPile(item) {
             Button {
-                session.returnToLeft(item, in: step)
+                session.putBack(item, in: step)
             } label: {
                 Label("In the delete pile · Put Back", systemImage: "arrow.uturn.backward")
                     .frame(maxWidth: .infinity)

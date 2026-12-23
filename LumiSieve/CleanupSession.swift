@@ -105,11 +105,11 @@ final class CleanupSession {
     }
 
     /// Items still to decide in a section, most likely junk first once ranked.
-    func left(in section: StepSection) -> [MediaItem] {
+    func undecided(in section: StepSection) -> [MediaItem] {
         learner.ordered(section).filter { isUndecided($0.id) }
     }
 
-    func left(in step: CleanupStep) -> [MediaItem] { step.sections.flatMap { left(in: $0) } }
+    func undecided(in step: CleanupStep) -> [MediaItem] { step.sections.flatMap { undecided(in: $0) } }
 
     func pileItems(in step: CleanupStep) -> [MediaItem] { pileOrder.compactMap { itemsByID[$0] } }
 
@@ -131,7 +131,7 @@ final class CleanupSession {
     @discardableResult
     func moveToPile(_ item: MediaItem, in step: CleanupStep) -> Task<Void, Never>? {
         guard pile[item.id] == nil, !removed.contains(item.id) else { return nil }
-        // From the Kept shelf: the user changed their mind about this one only.
+        // From the Kept pile: the user changed their mind about this one only.
         let wasKept = kept.removeValue(forKey: item.id) != nil
         if wasKept { keptOrder.removeAll { $0 == item.id } }
         pile[item.id] = .picked
@@ -148,13 +148,13 @@ final class CleanupSession {
     }
 
     /// Keeps an item and the ones that look like it (a slightly wider circle than for
-    /// deleting). They leave the grid, go on the Kept shelf, and teach the learner.
+    /// deleting). They leave the grid, go into the Kept pile, and teach the learner.
     @discardableResult
     func keep(_ item: MediaItem, in step: CleanupStep) -> Task<Void, Never>? {
         guard kept[item.id] == nil, !removed.contains(item.id) else { return nil }
         // From the delete pile: a correction, learned like putting it back.
         let wasInPile = pile[item.id] != nil
-        if wasInPile { returnToLeft(item, in: step) }
+        if wasInPile { putBack(item, in: step) }
         kept[item.id] = .picked
         keptOrder.insert(item.id, at: 0)
         guard !wasInPile else {
@@ -167,7 +167,7 @@ final class CleanupSession {
         return Task { await pullSimilar(to: item, in: step, toKept: true) }
     }
 
-    /// Takes an item off the Kept shelf and puts it back in the grid to decide later.
+    /// Takes an item out of the Kept pile and puts it back in the grid to decide later.
     func unkeep(_ item: MediaItem) {
         guard kept.removeValue(forKey: item.id) != nil else { return }
         keptOrder.removeAll { $0 == item.id }
@@ -178,7 +178,7 @@ final class CleanupSession {
 
     /// Puts an item from the pile back among the undecided. Only that item: whatever came
     /// along with it stays. LumiSieve learns from it.
-    func returnToLeft(_ item: MediaItem, in step: CleanupStep) {
+    func putBack(_ item: MediaItem, in step: CleanupStep) {
         guard let reason = pile.removeValue(forKey: item.id) else { return }
         pileOrder.removeAll { $0 == item.id }
         if lastMove?.itemID == item.id { lastMove = nil }
@@ -191,7 +191,7 @@ final class CleanupSession {
     }
 
     func toggle(_ item: MediaItem, in step: CleanupStep) {
-        if isInPile(item) { returnToLeft(item, in: step) } else { moveToPile(item, in: step) }
+        if isInPile(item) { putBack(item, in: step) } else { moveToPile(item, in: step) }
     }
 
     func undoLastMove() {
@@ -214,14 +214,14 @@ final class CleanupSession {
     }
 
     func moveAllToPile(in step: CleanupStep) {
-        for item in left(in: step) {
+        for item in undecided(in: step) {
             pile[item.id] = .picked
             pileOrder.append(item.id)
         }
         lastMove = nil
     }
 
-    func returnAllToLeft(in step: CleanupStep) {
+    func putAllBack(in step: CleanupStep) {
         pile = [:]
         pileOrder = []
         lastMove = nil
@@ -263,7 +263,7 @@ final class CleanupSession {
     /// Items still undecided that look like what this user deletes and unlike what they keep.
     func aiPicks(in step: CleanupStep) -> [MediaItem] {
         guard step.movesSimilar else { return [] }
-        return left(in: step).filter { learner.isAIPick($0.id) }
+        return undecided(in: step).filter { learner.isAIPick($0.id) }
     }
 
     func isAIPick(_ item: MediaItem, in step: CleanupStep) -> Bool {
@@ -315,7 +315,7 @@ final class CleanupSession {
             // Not what "AI picks" put there: it mustn't learn from its own guesses.
             junk: pileOrder.filter { pile[$0] != .aiPick }.prefix(1500).compactMap { study[$0] },
             kept: keptOrder.prefix(1500).compactMap { study[$0] },
-            candidates: left(in: step).compactMap { item in study[item.id].map { (item.id, $0) } }
+            candidates: undecided(in: step).compactMap { item in study[item.id].map { (item.id, $0) } }
         )
         let kind = step.kind
         await learner.retrain(kind: kind, evidence: evidence, sections: step.sections, resort: resort) {

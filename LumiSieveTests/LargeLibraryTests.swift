@@ -35,11 +35,11 @@ final class LargeLibraryTests: XCTestCase {
         }
         // One redraw of the step asks for roughly all of this.
         let redraw = time {
-            let left = session.left(in: step)
+            let left = session.undecided(in: step)
             _ = session.pileItems(in: step).count
             _ = session.keptItems(in: step).count
             _ = session.bytes(of: left)
-            for section in step.sections { _ = session.bytes(of: session.left(in: section)) }
+            for section in step.sections { _ = session.bytes(of: session.undecided(in: section)) }
             _ = session.aiPicks(in: step).count
         }
         print("LargeLibrary: one redraw's questions take \(String(format: "%.1f", redraw)) ms for \(count) pictures")

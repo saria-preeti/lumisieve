@@ -3,12 +3,13 @@ import SwiftUI
 import AppKit
 #endif
 
+/// The delete pile: the left column on Mac and iPad, a drawer from the left edge on a phone.
 struct PilePane<Tile: View>: View {
     let session: CleanupSession
     let step: CleanupStep
     let compact: Bool
     let onDelete: () -> Void
-    let tile: (MediaItem, PaneSide) -> Tile
+    let tile: (MediaItem, ItemPlace) -> Tile
 
     #if os(macOS)
     private let columns = [GridItem(.adaptive(minimum: 100), spacing: 6)]
@@ -29,7 +30,7 @@ struct PilePane<Tile: View>: View {
                 }
                 Spacer()
                 if !pile.isEmpty {
-                    Button("Put All Back") { withAnimation { session.returnAllToLeft(in: step) } }
+                    Button("Put All Back") { withAnimation { session.putAllBack(in: step) } }
                         .buttonStyle(.borderless)
                         .font(.caption)
                 }
@@ -51,7 +52,7 @@ struct PilePane<Tile: View>: View {
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: columns[0].spacing) {
                         ForEach(pile) { item in
-                            tile(item, .pile)
+                            tile(item, .deletePile)
                         }
                     }
                     .padding(10)
@@ -80,12 +81,12 @@ struct PilePane<Tile: View>: View {
     }
 }
 
-/// What's been kept in this step: a pane on the right on Mac and iPad, a sheet on a phone.
+/// What's been kept in this step: the right column on Mac and iPad, a drawer from the right edge on a phone.
 struct KeptPane<Tile: View>: View {
     let session: CleanupSession
     let step: CleanupStep
     let compact: Bool
-    let tile: (MediaItem, PaneSide) -> Tile
+    let tile: (MediaItem, ItemPlace) -> Tile
 
     #if os(macOS)
     private let columns = [GridItem(.adaptive(minimum: 100), spacing: 6)]

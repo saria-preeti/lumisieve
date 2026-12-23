@@ -7,12 +7,12 @@ import AppKit
 
 struct MediaTile: View {
     let item: MediaItem
-    let side: PaneSide
+    let side: ItemPlace
     let reason: PileReason?
     let keepReason: KeepReason?
     let isAIPick: Bool
     let size: Int64
-    /// Click or tap: to the pile from the grid, or back to the grid from the pile or shelf.
+    /// Click or tap: to the pile from the grid, or back to the grid from the delete pile or Kept.
     let onTap: () -> Void
     /// Swipe right, Option-click or K. Nil where keeping doesn't apply.
     let onKeep: (() -> Void)?
@@ -25,7 +25,7 @@ struct MediaTile: View {
 
     /// How far a swipe must go, right to keep or left to delete.
     private let keepDistance: CGFloat = 70
-    private var swipes: Bool { side == .toSort && onKeep != nil }
+    private var swipes: Bool { side == .undecided && onKeep != nil }
 
     var body: some View {
         MediaThumbnail(item: item)
@@ -61,7 +61,7 @@ struct MediaTile: View {
                     .padding(4)
             }
             .overlay(alignment: .bottomLeading) {
-                if !item.isFromLibrary && side == .toSort {
+                if !item.isFromLibrary && side == .undecided {
                     Text(item.placeLabel)
                         .font(.caption2.weight(.semibold))
                         .lineLimit(1)
@@ -118,8 +118,8 @@ struct MediaTile: View {
             #endif
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(item.isVideo ? "Video" : "Photo")
-            .accessibilityValue(side == .pile ? "In the delete pile" : side == .kept ? "Kept" : "Undecided")
-            .accessibilityAction(named: side == .toSort ? "Move to delete pile" : "Put back", onTap)
+            .accessibilityValue(side == .deletePile ? "In the delete pile" : side == .kept ? "Kept" : "Undecided")
+            .accessibilityAction(named: side == .undecided ? "Move to delete pile" : "Put back", onTap)
             .accessibilityAction(named: "Keep, with ones like it") { onKeep?() }
             .accessibilityAction(named: "Open", onOpen)
     }
@@ -155,8 +155,8 @@ struct MediaTile: View {
 
     private var helpText: String {
         switch side {
-        case .toSort: "Click or drag left: delete · Drag right or Option-click: keep"
-        case .pile: "Click to put back"
+        case .undecided: "Click or drag left: delete · Drag right or Option-click: keep"
+        case .deletePile: "Click to put back"
         case .kept: "Click to decide again"
         }
     }
@@ -170,8 +170,8 @@ struct MediaTile: View {
         if let onDelete {
             Button(side == .kept ? "Move to Delete Pile" : "Move to Delete Pile", systemImage: "trash", action: onDelete)
         }
-        if side != .toSort {
-            Button(side == .pile ? "Put Back" : "Decide Again", systemImage: "arrow.uturn.backward", action: onTap)
+        if side != .undecided {
+            Button(side == .deletePile ? "Put Back" : "Decide Again", systemImage: "arrow.uturn.backward", action: onTap)
         }
     }
 
@@ -190,12 +190,12 @@ struct MediaTile: View {
 
     private var chipStyle: (String, String, Color)? {
         switch side {
-        case .toSort:
+        case .undecided:
             return isAIPick ? ("Likely junk", "sparkles", .purple) : nil
         case .kept:
             if case .similar = keepReason { return ("Similar", "square.stack", .green) }
             return nil
-        case .pile:
+        case .deletePile:
             switch reason {
             case .similar: return ("Similar", "square.stack", .orange)
             case .extraCopy: return ("Extra copy", "square.on.square", .blue)

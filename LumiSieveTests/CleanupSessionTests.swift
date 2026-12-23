@@ -87,14 +87,14 @@ final class CleanupSessionTests: XCTestCase {
     func testEverythingStartsOnTheLeftAndThePileIsEmpty() async throws {
         let session = try await makeSession()
         let forwarded = try XCTUnwrap(session.currentStep)
-        XCTAssertEqual(session.left(in: forwarded).count, 2)
+        XCTAssertEqual(session.undecided(in: forwarded).count, 2)
         XCTAssertTrue(session.pileItems(in: forwarded).isEmpty)
     }
 
     func testDuplicatesStartWithExtraCopiesInThePile() async throws {
         let session = try await makeSession()
         let duplicates = try goTo(.duplicates, in: session)
-        XCTAssertEqual(names(session.left(in: duplicates)), ["trip-full.jpg"])
+        XCTAssertEqual(names(session.undecided(in: duplicates)), ["trip-full.jpg"])
         XCTAssertEqual(Set(names(session.pileItems(in: duplicates))),
                        ["trip-copy1.jpg", "trip-copy2.jpg", "trip-copy3.jpg", "trip-copy4.jpg"])
         XCTAssertEqual(session.pileReason(for: duplicates.items[1]), .extraCopy)
@@ -110,19 +110,19 @@ final class CleanupSessionTests: XCTestCase {
 
         await session.moveToPile(meme, in: forwarded)?.value
         XCTAssertEqual(session.pileReason(for: meme), .picked)
-        XCTAssertEqual(names(session.left(in: forwarded)), ["sticker.png"])
+        XCTAssertEqual(names(session.undecided(in: forwarded)), ["sticker.png"])
         XCTAssertEqual(names(session.pileItems(in: forwarded)), ["meme.jpg"])
 
-        session.returnToLeft(meme, in: forwarded)
+        session.putBack(meme, in: forwarded)
         XCTAssertNil(session.pileReason(for: meme))
-        XCTAssertEqual(session.left(in: forwarded).count, 2)
+        XCTAssertEqual(session.undecided(in: forwarded).count, 2)
     }
 
     func testMovingInDuplicatesTakesOnlyThatCopy() async throws {
         let session = try await makeSession()
         let duplicates = try goTo(.duplicates, in: session)
         let copy = duplicates.items[2]
-        session.returnToLeft(copy, in: duplicates)
+        session.putBack(copy, in: duplicates)
         XCTAssertNil(session.moveToPile(copy, in: duplicates), "no similar search in duplicates")
         XCTAssertEqual(session.pileItems(in: duplicates).count, 4)
     }
@@ -138,9 +138,9 @@ final class CleanupSessionTests: XCTestCase {
         let session = try await makeSession()
         let forwarded = try XCTUnwrap(session.currentStep)
         session.moveAllToPile(in: forwarded)
-        XCTAssertTrue(session.left(in: forwarded).isEmpty)
-        session.returnAllToLeft(in: forwarded)
-        XCTAssertEqual(session.left(in: forwarded).count, 2)
+        XCTAssertTrue(session.undecided(in: forwarded).isEmpty)
+        session.putAllBack(in: forwarded)
+        XCTAssertEqual(session.undecided(in: forwarded).count, 2)
     }
 
     // MARK: Keeping
@@ -152,14 +152,14 @@ final class CleanupSessionTests: XCTestCase {
 
         await session.keep(meme, in: forwarded)?.value
         XCTAssertEqual(session.keepReason(for: meme), .picked)
-        XCTAssertEqual(names(session.left(in: forwarded)), ["sticker.png"])
+        XCTAssertEqual(names(session.undecided(in: forwarded)), ["sticker.png"])
         XCTAssertEqual(names(session.keptItems(in: forwarded)), ["meme.jpg"])
         XCTAssertEqual(session.lastMove?.toKept, true)
         XCTAssertEqual(session.stepKeeps, 1)
 
         session.unkeep(meme)
         XCTAssertFalse(session.isKept(meme))
-        XCTAssertEqual(session.left(in: forwarded).count, 2)
+        XCTAssertEqual(session.undecided(in: forwarded).count, 2)
     }
 
     func testKeepingFromThePileAndDeletingFromTheShelfMoveOnlyThatOne() async throws {
@@ -212,7 +212,7 @@ final class CleanupSessionTests: XCTestCase {
 
         let similar = screenshots.items.filter { session.pileReason(for: $0) == .similar(to: full.id) }
         XCTAssertEqual(Set(names(similar)), ["trip-copy1.jpg", "trip-copy2.jpg", "trip-copy3.jpg", "trip-copy4.jpg"])
-        XCTAssertEqual(Set(names(session.left(in: screenshots))), ["distinct-0.jpg", "distinct-1.jpg", "distinct-2.jpg"])
+        XCTAssertEqual(Set(names(session.undecided(in: screenshots))), ["distinct-0.jpg", "distinct-1.jpg", "distinct-2.jpg"])
         XCTAssertEqual(names(session.pileItems(in: screenshots)).first, "trip-full.jpg", "the clicked item leads its group")
         XCTAssertEqual(session.lastMove?.similarIDs.count, 4)
         XCTAssertEqual(session.lastMove?.stillLooking, false)
@@ -237,7 +237,7 @@ final class CleanupSessionTests: XCTestCase {
         await session.moveToPile(screenshots.items[0], in: screenshots)?.value
 
         let copy = try XCTUnwrap(screenshots.items.first { session.pileReason(for: $0) == .similar(to: screenshots.items[0].id) })
-        session.returnToLeft(copy, in: screenshots)
+        session.putBack(copy, in: screenshots)
 
         XCTAssertFalse(session.isInPile(copy))
         XCTAssertEqual(session.pileItems(in: screenshots).count, 4)
@@ -277,7 +277,7 @@ final class CleanupSessionTests: XCTestCase {
         await session.keep(full, in: screenshots)?.value
         let similar = screenshots.items.filter { session.keepReason(for: $0) == .similar(to: full.id) }
         XCTAssertEqual(Set(names(similar)), ["trip-copy1.jpg", "trip-copy2.jpg", "trip-copy3.jpg", "trip-copy4.jpg"])
-        XCTAssertEqual(Set(names(session.left(in: screenshots))), ["distinct-0.jpg", "distinct-1.jpg", "distinct-2.jpg"])
+        XCTAssertEqual(Set(names(session.undecided(in: screenshots))), ["distinct-0.jpg", "distinct-1.jpg", "distinct-2.jpg"])
 
         // Tapping something like a kept item doesn't pull kept items into the pile.
         await session.moveToPile(screenshots.items[5], in: screenshots)?.value
@@ -325,7 +325,7 @@ final class CleanupSessionTests: XCTestCase {
         await second.studyCompletion?.value
         let picks = Set(names(second.aiPicks(in: again)))
         XCTAssertEqual(picks, ["trip-full.jpg", "trip-copy1.jpg", "trip-copy2.jpg", "trip-copy3.jpg", "trip-copy4.jpg"])
-        XCTAssertEqual(names(second.left(in: again)).prefix(5).allSatisfy { $0.hasPrefix("trip-") }, true,
+        XCTAssertEqual(names(second.undecided(in: again)).prefix(5).allSatisfy { $0.hasPrefix("trip-") }, true,
                        "likely junk is sorted first")
 
         second.moveAIPicks(in: again)
@@ -502,7 +502,7 @@ final class CleanupSessionTests: XCTestCase {
         await session.moveToPile(quotes[0], in: step)?.value
 
         XCTAssertEqual(Set(names(session.pileItems(in: step))), Set(names(quotes)))
-        XCTAssertEqual(Set(names(session.left(in: step))), Set(names(photos)))
+        XCTAssertEqual(Set(names(session.undecided(in: step))), Set(names(photos)))
     }
 
     // MARK: Deleting and moving on
@@ -521,7 +521,7 @@ final class CleanupSessionTests: XCTestCase {
         XCTAssertEqual(session.freedSoFar, session.size(of: sticker))
         XCTAssertEqual(session.currentStep?.kind, .forwarded, "deleting doesn't end the step")
         XCTAssertTrue(session.pileItems(in: forwarded).isEmpty)
-        XCTAssertEqual(names(session.left(in: forwarded)), ["meme.jpg"])
+        XCTAssertEqual(names(session.undecided(in: forwarded)), ["meme.jpg"])
 
         session.finishStep()
         let outcome = try XCTUnwrap(session.outcomes.first)

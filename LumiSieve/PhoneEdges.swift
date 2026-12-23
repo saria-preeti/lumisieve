@@ -6,9 +6,9 @@ import AppKit
 struct PhoneEdges<Content: View, Tile: View>: View {
     let session: CleanupSession
     let step: CleanupStep
-    @Binding var drawer: PaneSide?
+    @Binding var drawer: ItemPlace?
     let onDelete: () -> Void
-    let tile: (MediaItem, PaneSide) -> Tile
+    let tile: (MediaItem, ItemPlace) -> Tile
     @ViewBuilder let content: () -> Content
 
     @State private var drag: CGFloat = 0
@@ -28,7 +28,7 @@ struct PhoneEdges<Content: View, Tile: View>: View {
                 edgeGlow(.red, leading: true, flash: flashPile)
                 edgeGlow(.green, leading: false, flash: flashKept)
 
-                tabButton(.pile, count: pileCount, width: width)
+                tabButton(.deletePile, count: pileCount, width: width)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 tabButton(.kept, count: keptCount, width: width)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
@@ -39,7 +39,7 @@ struct PhoneEdges<Content: View, Tile: View>: View {
                         .onTapGesture { close() }
                         .transition(.opacity)
                 }
-                drawerPanel(.pile, width: width)
+                drawerPanel(.deletePile, width: width)
                 drawerPanel(.kept, width: width)
             }
         }
@@ -77,8 +77,8 @@ struct PhoneEdges<Content: View, Tile: View>: View {
         .animation(.easeOut(duration: 0.35), value: flash)
     }
 
-    private func tabButton(_ side: PaneSide, count: Int, width: CGFloat) -> some View {
-        let leading = side == .pile
+    private func tabButton(_ side: ItemPlace, count: Int, width: CGFloat) -> some View {
+        let leading = side == .deletePile
         let color: Color = leading ? .red : .green
         return VStack(spacing: 4) {
             Image(systemName: leading ? "trash.fill" : "checkmark")
@@ -124,8 +124,8 @@ struct PhoneEdges<Content: View, Tile: View>: View {
         return Double(min(1, abs(drag) / width))
     }
 
-    private func drawerPanel(_ side: PaneSide, width: CGFloat) -> some View {
-        let leading = side == .pile
+    private func drawerPanel(_ side: ItemPlace, width: CGFloat) -> some View {
+        let leading = side == .deletePile
         // Where the panel sits: fully hidden past its edge, or open, following a drag.
         let shown: CGFloat = {
             if drawer == side { return width - abs(drag) }
@@ -170,7 +170,7 @@ struct PhoneEdges<Content: View, Tile: View>: View {
         .accessibilityHidden(drawer != side)
     }
 
-    private func open(_ side: PaneSide) {
+    private func open(_ side: ItemPlace) {
         withAnimation(.spring(duration: 0.35, bounce: 0.15)) {
             drawer = side
             drag = 0

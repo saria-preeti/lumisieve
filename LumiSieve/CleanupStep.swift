@@ -63,7 +63,7 @@ enum PileReason: Equatable {
     case aiPick
 }
 
-/// Why an item is on the Kept shelf.
+/// Why an item is in the Kept pile.
 enum KeepReason: Equatable {
     /// The user swiped it right (or Option-clicked, or pressed K).
     case picked
