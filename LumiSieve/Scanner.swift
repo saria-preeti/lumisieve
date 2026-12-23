@@ -1,6 +1,5 @@
 import Photos
 import SwiftUI
-import os
 
 /// A set of photos that look the same. One is kept; the rest can be removed.
 struct DuplicateGroup: Identifiable {
@@ -108,25 +107,8 @@ final class Scanner {
         //    Keep only the 768 numbers of each print, not Vision's whole observation object:
         //    on a phone with tens of thousands of photos that difference adds up.
         guard let prints = await inBatches(candidates, label: "Comparing photos", work: { item in
-            #if DEBUG
-            let n = traceCounter.withLock { $0 += 1; return $0 }
-            let clock = ContinuousClock.now
-            if n <= 12 { print("LumiSieve trace \(n): asking Photos for preview") }
-            #endif
-            guard let image = await item.scanImage() else {
-                #if DEBUG
-                if n <= 12 { print("LumiSieve trace \(n): no preview after \(ContinuousClock.now - clock)") }
-                #endif
-                return nil as FeatureVector?
-            }
-            #if DEBUG
-            if n <= 12 { print("LumiSieve trace \(n): preview \(image.width)x\(image.height) after \(ContinuousClock.now - clock), running Vision") }
-            #endif
-            let vector = await onVisionQueue(within: 10) { featureVector(for: image) }
-            #if DEBUG
-            if n <= 12 { print("LumiSieve trace \(n): Vision \(vector == nil ? "gave nothing" : "done") after \(ContinuousClock.now - clock)") }
-            #endif
-            return vector
+            guard let image = await item.scanImage() else { return nil as FeatureVector? }
+            return await onVisionQueue(within: 10) { featureVector(for: image) }
         }) else { phase = .idle; return }
 
         let vectors = prints.compactMap { $0 }
@@ -234,48 +216,3 @@ final class Scanner {
 extension Int64 {
     var byteText: String { formatted(.byteCount(style: .file)) }
 }
-
-#if DEBUG
-/// Debug builds only: what the items marked as screenshots are made of, as counts.
-private func logScreenshotMix(all: [MediaItem], kept: [MediaItem]) {
-    var types: [String: Int] = [:]
-    var names: [String: Int] = [:]
-    for item in all.prefix(5000) {
-        types[item.originalType() ?? "unknown", default: 0] += 1
-        let name = item.filename() ?? ""
-        let pattern = name.range(of: #"^IMG_\d{4}\."#, options: .regularExpression) != nil ? "IMG_1234"
-            : name.range(of: #"^[0-9A-F]{8}-"#, options: [.regularExpression, .caseInsensitive]) != nil ? "UUID"
-            : name.lowercased().contains("screenshot") ? "Screenshot…" : "other"
-        names[pattern, default: 0] += 1
-    }
-    print("LumiSieve screenshots: \(all.count) marked by Photos, \(kept.count) left for the Screenshots step")
-    print("LumiSieve screenshots by type: \(types.sorted { $0.value > $1.value })")
-    print("LumiSieve screenshots by name: \(names.sorted { $0.value > $1.value })")
-}
-
-private let traceCounter = OSAllocatedUnfairLock(initialState: 0)
-
-private let memoryLog = Logger(subsystem: "com.spinningstarlabs.lumisieve", category: "memory")
-
-/// Debug builds only: prints how much memory the app is using, the figure iOS judges it by,
-/// so if the system ends the app, the last line in Xcode's console says where and how big.
-func logMemory(_ label: String) {
-    var info = task_vm_info_data_t()
-    var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
-    let result = withUnsafeMutablePointer(to: &info) {
-        $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
-            task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
-        }
-    }
-    guard result == KERN_SUCCESS else { return }
-    let used = Int64(info.phys_footprint).formatted(.byteCount(style: .memory))
-    #if os(iOS)
-    let left = Int64(os_proc_available_memory()).formatted(.byteCount(style: .memory))
-    memoryLog.notice("LumiSieve memory: \(used, privacy: .public) used, \(left, privacy: .public) left · \(label, privacy: .public)")
-    print("LumiSieve memory: \(used) used, \(left) left · \(label)")
-    #else
-    memoryLog.notice("LumiSieve memory: \(used, privacy: .public) used · \(label, privacy: .public)")
-    print("LumiSieve memory: \(used) used · \(label)")
-    #endif
-}
-#endif

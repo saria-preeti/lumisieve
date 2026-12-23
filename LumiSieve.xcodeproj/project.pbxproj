@@ -11,6 +11,7 @@
 		1A0000000000000000000102 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000202 /* ContentView.swift */; };
 		1A0000000000000000000103 /* PhotoLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000204 /* PhotoLibrary.swift */; };
 		1A0000000000000000000104 /* Scanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000206 /* Scanner.swift */; };
+		1A0000000000000000000918 /* DebugTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000917 /* DebugTools.swift */; };
 		1A0000000000000000000106 /* ForwardedDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000208 /* ForwardedDetector.swift */; };
 		1A0000000000000000000107 /* MediaItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000209 /* MediaItem.swift */; };
 		1A0000000000000000000108 /* FolderSources.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000020A /* FolderSources.swift */; };
@@ -50,6 +51,7 @@
 		1A0000000000000000000202 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		1A0000000000000000000204 /* PhotoLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLibrary.swift; sourceTree = "<group>"; };
 		1A0000000000000000000206 /* Scanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scanner.swift; sourceTree = "<group>"; };
+		1A0000000000000000000917 /* DebugTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugTools.swift; sourceTree = "<group>"; };
 		1A0000000000000000000208 /* ForwardedDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForwardedDetector.swift; sourceTree = "<group>"; };
 		1A0000000000000000000209 /* MediaItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaItem.swift; sourceTree = "<group>"; };
 		1A000000000000000000020A /* FolderSources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderSources.swift; sourceTree = "<group>"; };
@@ -111,6 +113,7 @@
 				1A0000000000000000000202 /* ContentView.swift */,
 				1A0000000000000000000204 /* PhotoLibrary.swift */,
 				1A0000000000000000000206 /* Scanner.swift */,
+				1A0000000000000000000917 /* DebugTools.swift */,
 				1A0000000000000000000208 /* ForwardedDetector.swift */,
 				1A0000000000000000000209 /* MediaItem.swift */,
 				1A000000000000000000020A /* FolderSources.swift */,
@@ -237,6 +240,7 @@
 				1A0000000000000000000102 /* ContentView.swift in Sources */,
 				1A0000000000000000000103 /* PhotoLibrary.swift in Sources */,
 				1A0000000000000000000104 /* Scanner.swift in Sources */,
+				1A0000000000000000000918 /* DebugTools.swift in Sources */,
 				1A0000000000000000000106 /* ForwardedDetector.swift in Sources */,
 				1A0000000000000000000107 /* MediaItem.swift in Sources */,
 				1A0000000000000000000108 /* FolderSources.swift in Sources */,
