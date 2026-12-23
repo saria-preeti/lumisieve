@@ -404,7 +404,7 @@ final class CleanupSessionTests: XCTestCase {
         let model = try! XCTUnwrap(JunkClassifier.train(junk: junk, keep: keep))
         let unseenJunk = (0..<20).map { _ in JunkClassifier.features(noisy(around: junkCentre), text: true) }
         let unseenKeep = (0..<20).map { _ in JunkClassifier.features(noisy(around: keepCentre), text: false) }
-        XCTAssertTrue(model.probabilities(unseenJunk).allSatisfy { $0 > CleanupSession.aiPickConfidence })
+        XCTAssertTrue(model.probabilities(unseenJunk).allSatisfy { $0 > StepLearner.aiPickConfidence })
         XCTAssertTrue(model.probabilities(unseenKeep).allSatisfy { $0 < 0.5 })
         XCTAssertNil(JunkClassifier.train(junk: Array(junk.prefix(1)), keep: keep), "needs a couple of examples")
     }
@@ -432,7 +432,7 @@ final class CleanupSessionTests: XCTestCase {
             JunkClassifier.features(quotes[3].vector, text: quotes[3].isTextGraphic),
             JunkClassifier.features(heldOutPhoto, text: false),
         ])
-        XCTAssertGreaterThan(p[0], CleanupSession.aiPickConfidence, "the unseen quote")
+        XCTAssertGreaterThan(p[0], StepLearner.aiPickConfidence, "the unseen quote")
         XCTAssertLessThan(p[1], 0.5, "the unseen photo")
     }
 

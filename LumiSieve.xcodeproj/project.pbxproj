@@ -16,6 +16,10 @@
 		1A0000000000000000000108 /* FolderSources.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000020A /* FolderSources.swift */; };
 		1A0000000000000000000109 /* ScannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000020B /* ScannerTests.swift */; };
 		1A000000000000000000010A /* CleanupSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000020D /* CleanupSession.swift */; };
+		1A0000000000000000000914 /* MediaRemover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000913 /* MediaRemover.swift */; };
+		1A0000000000000000000912 /* StepLearner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000911 /* StepLearner.swift */; };
+		1A0000000000000000000910 /* PictureStudy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000090F /* PictureStudy.swift */; };
+		1A000000000000000000090E /* CleanupStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000090D /* CleanupStep.swift */; };
 		1A000000000000000000010B /* FlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000020E /* FlowView.swift */; };
 		1A000000000000000000010C /* StepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000020F /* StepView.swift */; };
 		1A000000000000000000090C /* PhoneEdges.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000000000000000000090B /* PhoneEdges.swift */; };
@@ -53,6 +57,10 @@
 		1A000000000000000000020B /* ScannerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerTests.swift; sourceTree = "<group>"; };
 		1A000000000000000000020C /* LumiSieveTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LumiSieveTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		1A000000000000000000020D /* CleanupSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanupSession.swift; sourceTree = "<group>"; };
+		1A0000000000000000000913 /* MediaRemover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaRemover.swift; sourceTree = "<group>"; };
+		1A0000000000000000000911 /* StepLearner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepLearner.swift; sourceTree = "<group>"; };
+		1A000000000000000000090F /* PictureStudy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PictureStudy.swift; sourceTree = "<group>"; };
+		1A000000000000000000090D /* CleanupStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanupStep.swift; sourceTree = "<group>"; };
 		1A000000000000000000020E /* FlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowView.swift; sourceTree = "<group>"; };
 		1A000000000000000000020F /* StepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepView.swift; sourceTree = "<group>"; };
 		1A000000000000000000090B /* PhoneEdges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneEdges.swift; sourceTree = "<group>"; };
@@ -115,6 +123,10 @@
 				1A0000000000000000000903 /* PileColumns.swift */,
 				1A000000000000000000020E /* FlowView.swift */,
 				1A000000000000000000020D /* CleanupSession.swift */,
+				1A0000000000000000000913 /* MediaRemover.swift */,
+				1A0000000000000000000911 /* StepLearner.swift */,
+				1A000000000000000000090F /* PictureStudy.swift */,
+				1A000000000000000000090D /* CleanupStep.swift */,
 				1A0000000000000000000205 /* LumiSieve.entitlements */,
 			);
 			path = LumiSieve;
@@ -236,6 +248,10 @@
 				1A0000000000000000000904 /* PileColumns.swift in Sources */,
 				1A000000000000000000010B /* FlowView.swift in Sources */,
 				1A000000000000000000010A /* CleanupSession.swift in Sources */,
+				1A0000000000000000000914 /* MediaRemover.swift in Sources */,
+				1A0000000000000000000912 /* StepLearner.swift in Sources */,
+				1A0000000000000000000910 /* PictureStudy.swift in Sources */,
+				1A000000000000000000090E /* CleanupStep.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
