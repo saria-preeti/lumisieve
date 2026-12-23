@@ -1,4 +1,3 @@
-import Photos
 import SwiftUI
 
 struct ContentView: View {
@@ -8,21 +7,31 @@ struct ContentView: View {
         Group {
             switch library.access {
             case .notAsked:
-                VStack(spacing: 16) {
-                    Image(systemName: "photo.stack")
-                        .font(.system(size: 56))
+                VStack(spacing: 20) {
+                    Image(systemName: "sparkles.rectangle.stack.fill")
+                        .font(.system(size: 72))
                         .foregroundStyle(.tint)
-                    Text("LumiSieve")
+                        .symbolRenderingMode(.hierarchical)
+                    Text("Welcome to LumiSieve")
                         .font(.largeTitle.bold())
-                    Text("LumiSieve needs to see your photos to find what you can remove. Nothing leaves your device.")
+                    Text("LumiSieve looks through your photos to find what you can remove. Everything happens on this device: nothing is uploaded.")
+                        .font(.title3)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.secondary)
-                    Button("Allow Photo Access") {
+                        .frame(maxWidth: 460)
+                    Button {
                         Task { await library.requestAccess() }
+                    } label: {
+                        Text("Allow Photo Access")
+                            .font(.title3.weight(.semibold))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 4)
                     }
                     .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .keyboardShortcut(.defaultAction)
                 }
-                .padding()
+                .padding(32)
             case .denied:
                 ContentUnavailableView(
                     "Photo access is off",
@@ -30,52 +39,15 @@ struct ContentView: View {
                     description: Text("Allow LumiSieve to access Photos in Settings to continue.")
                 )
             case .authorized:
-                PhotoGridView(library: library)
+                CleanupFlowView(library: library)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        #if os(macOS)
+        .frame(minWidth: 720, minHeight: 560)
+        #endif
+        .tint(.indigo)
         .task { library.refreshStatus() }
-    }
-}
-
-struct PhotoGridView: View {
-    let library: PhotoLibrary
-    private let columns = [GridItem(.adaptive(minimum: 96), spacing: 4)]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("\(library.photoCount) photos · \(library.videoCount) videos")
-                .font(.headline)
-            ScrollView {
-                LazyVGrid(columns: columns, spacing: 4) {
-                    ForEach(library.assets, id: \.localIdentifier) { asset in
-                        ThumbnailView(asset: asset)
-                    }
-                }
-            }
-        }
-        .padding()
-    }
-}
-
-struct ThumbnailView: View {
-    let asset: PHAsset
-    @State private var image: PlatformImage?
-
-    var body: some View {
-        ZStack {
-            Rectangle().fill(.quaternary)
-            if let image {
-                Image(platform: image)
-                    .resizable()
-                    .scaledToFill()
-            }
-        }
-        .aspectRatio(1, contentMode: .fit)
-        .clipped()
-        .task(id: asset.localIdentifier) {
-            image = await loadThumbnail(for: asset)
-        }
     }
 }
 
