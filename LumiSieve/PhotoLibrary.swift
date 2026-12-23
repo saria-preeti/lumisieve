@@ -19,7 +19,7 @@ extension Image {
     }
 }
 
-/// Reads the user's photo library through PhotoKit. Step 1: permission and listing only.
+/// Reads the user's photo library through PhotoKit: asks for access and lists the photos and videos.
 @MainActor
 @Observable
 final class PhotoLibrary {
